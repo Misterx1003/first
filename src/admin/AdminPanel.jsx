@@ -1,8 +1,16 @@
 
+
 import React from "react";
-import { Outlet, useNavigate } from "react-router-dom"; 
-import Button from "../components/Button"; // твій Button
-import { Menu, LayoutDashboard, Package, Users, LogOut } from "lucide-react";
+import { Outlet, useNavigate } from "react-router-dom";
+import Button from "../components/Button";
+import {
+  Menu,
+  LayoutDashboard,
+  Package,
+  Users,
+  ClipboardList,
+  LogOut
+} from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function AdminPanel() {
@@ -10,7 +18,7 @@ export default function AdminPanel() {
 
   const handleLogout = () => {
     localStorage.removeItem("adminToken");
-    navigate("/admin/login"); 
+    navigate("/admin/login");
   };
 
   const handleNavigation = (path) => {
@@ -31,7 +39,7 @@ export default function AdminPanel() {
 
         <Button
           className="justify-start text-lg flex gap-2"
-          onClick={() => handleNavigation("/admin")} 
+          onClick={() => handleNavigation("/admin")}
         >
           <LayoutDashboard /> Панель
         </Button>
@@ -48,6 +56,14 @@ export default function AdminPanel() {
           onClick={() => handleNavigation("/admin/users")}
         >
           <Users /> Користувачі
+        </Button>
+
+        {/* Новий пункт меню */}
+        <Button
+          className="justify-start text-lg flex gap-2"
+          onClick={() => handleNavigation("/admin/orders")}
+        >
+          <ClipboardList /> Замовлення
         </Button>
 
         <div className="flex-1" />
