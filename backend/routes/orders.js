@@ -1,3 +1,4 @@
+
 const express = require("express");
 const router = express.Router();
 
@@ -39,7 +40,6 @@ router.post("/", auth, async (req, res) => {
       items,
     } = req.body;
 
-    // Перевірка основних даних
     if (
       typeof name !== "string" ||
       !name.trim() ||
@@ -55,28 +55,24 @@ router.post("/", auth, async (req, res) => {
       });
     }
 
-    // Перевірка способу доставки
     if (!["nova_poshta", "ukrposhta"].includes(delivery)) {
       return res.status(400).json({
         message: "Оберіть коректний спосіб доставки",
       });
     }
 
-    // Перевірка способу оплати
     if (!["cod", "bank_transfer"].includes(paymentMethod)) {
       return res.status(400).json({
         message: "Оберіть коректний спосіб оплати",
       });
     }
 
-    // Перевірка кошика
     if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({
         message: "Кошик порожній",
       });
     }
 
-    // Перевірка товарів і розрахунок суми
     let totalPrice = 0;
 
     for (const item of items) {
@@ -100,14 +96,12 @@ router.post("/", auth, async (req, res) => {
       totalPrice += price * quantity;
     }
 
-    // Захист від некоректної загальної суми
     if (!Number.isFinite(totalPrice)) {
       return res.status(400).json({
         message: "Не вдалося розрахувати суму замовлення",
       });
     }
 
-    // Формуємо товари
     const orderItems = items.map((item) => ({
       ...(item.productId
         ? { productId: item.productId }
@@ -117,10 +111,8 @@ router.post("/", auth, async (req, res) => {
       quantity: Number(item.quantity),
     }));
 
-    // Генеруємо демонстраційний трек-номер
     const trackingNumber = generateTrackingNumber(delivery);
 
-    // Створюємо замовлення
     const newOrder = new Order({
       user: req.user.id,
       name: name.trim(),
@@ -134,11 +126,10 @@ router.post("/", auth, async (req, res) => {
       trackingNumber,
     });
 
-    // Зберігаємо в MongoDB
     await newOrder.save();
 
     return res.status(201).json({
-      message: "Замовлення створено ✅ Менеджер скоро подзвонить.",
+      message: "Замовлення створено. Менеджер скоро подзвонить.",
       order: newOrder,
       trackingNumber,
     });
@@ -204,14 +195,12 @@ router.patch(
     try {
       const { id } = req.params;
 
-      // Перевірка ID
       if (!mongoose.Types.ObjectId.isValid(id)) {
         return res.status(400).json({
           message: "Некоректний номер замовлення",
         });
       }
 
-      // Пошук замовлення
       const order = await Order.findById(id);
 
       if (!order) {
@@ -220,7 +209,6 @@ router.patch(
         });
       }
 
-      // Перевірка поточного статусу
       if (order.paymentStatus === "paid") {
         return res.json({
           message: "Замовлення вже оплачене",
@@ -237,10 +225,8 @@ router.patch(
         });
       }
 
-      // Змінюємо статус оплати
       order.paymentStatus = "paid";
 
-      // Зберігаємо зміни
       await order.save();
 
       return res.json({
@@ -252,6 +238,63 @@ router.patch(
 
       return res.status(500).json({
         message: "Не вдалося змінити статус оплати",
+      });
+    }
+  }
+);
+
+// ==========================================
+// ADMIN: ЗМІНИТИ СТАТУС ЗАМОВЛЕННЯ
+// ==========================================
+
+router.patch(
+  "/admin/:id/status",
+  verifyAdmin,
+  async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status } = req.body;
+
+      const allowedStatuses = [
+        "очікує",
+        "в обробці",
+        "доставляється",
+        "доставлено",
+      ];
+
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({
+          message: "Некоректний номер замовлення",
+        });
+      }
+
+      if (!allowedStatuses.includes(status)) {
+        return res.status(400).json({
+          message: "Некоректний статус замовлення",
+        });
+      }
+
+      const order = await Order.findById(id);
+
+      if (!order) {
+        return res.status(404).json({
+          message: "Замовлення не знайдено",
+        });
+      }
+
+      order.status = status;
+
+      await order.save();
+
+      return res.json({
+        message: "Статус замовлення успішно оновлено",
+        order,
+      });
+    } catch (err) {
+      console.error("Помилка зміни статусу замовлення:", err);
+
+      return res.status(500).json({
+        message: "Не вдалося змінити статус замовлення",
       });
     }
   }

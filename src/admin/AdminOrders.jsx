@@ -5,10 +5,18 @@ import toast from "react-hot-toast";
 
 const API_URL = `${process.env.REACT_APP_API_URL}/api/orders`;
 
+const ORDER_STATUSES = [
+  "очікує",
+  "в обробці",
+  "доставляється",
+  "доставлено",
+];
+
 export default function AdminOrders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
+  const [updatingStatusId, setUpdatingStatusId] = useState(null);
 
   // Отримання токена адміністратора
   const getAdminHeaders = () => ({
@@ -28,7 +36,8 @@ export default function AdminOrders() {
     } catch (error) {
       console.error("Помилка завантаження замовлень:", error);
       toast.error(
-        error.response?.data?.message || "Не вдалося завантажити замовлення"
+        error.response?.data?.message ||
+          "Не вдалося завантажити замовлення"
       );
     } finally {
       setLoading(false);
@@ -68,10 +77,49 @@ export default function AdminOrders() {
     } catch (error) {
       console.error("Помилка оновлення оплати:", error);
       toast.error(
-        error.response?.data?.message || "Не вдалося оновити оплату"
+        error.response?.data?.message ||
+          "Не вдалося оновити оплату"
       );
     } finally {
       setUpdatingId(null);
+    }
+  };
+
+  // Зміна статусу замовлення
+  const updateOrderStatus = async (order, newStatus) => {
+    if (!ORDER_STATUSES.includes(newStatus)) {
+      toast.error("Невідомий статус замовлення");
+      return;
+    }
+
+    if (newStatus === order.status) return;
+
+    try {
+      setUpdatingStatusId(order._id);
+
+      const response = await axios.patch(
+        `${API_URL}/admin/${order._id}/status`,
+        { status: newStatus },
+        {
+          headers: getAdminHeaders(),
+        }
+      );
+
+      setOrders((previousOrders) =>
+        previousOrders.map((item) =>
+          item._id === order._id ? response.data.order : item
+        )
+      );
+
+      toast.success("Статус замовлення успішно оновлено!");
+    } catch (error) {
+      console.error("Помилка зміни статусу:", error);
+      toast.error(
+        error.response?.data?.message ||
+          "Не вдалося змінити статус замовлення"
+      );
+    } finally {
+      setUpdatingStatusId(null);
     }
   };
 
@@ -253,7 +301,40 @@ export default function AdminOrders() {
                   </div>
                 </div>
 
-                <div className="border-t pt-4">
+                {/* Керування статусом замовлення */}
+                <div className="border-t border-b py-4 mb-4">
+                  <label
+                    htmlFor={`status-${order._id}`}
+                    className="block font-semibold mb-2"
+                  >
+                    Змінити статус замовлення:
+                  </label>
+
+                  <select
+                    id={`status-${order._id}`}
+                    value={order.status || "очікує"}
+                    onChange={(event) =>
+                      updateOrderStatus(order, event.target.value)
+                    }
+                    disabled={updatingStatusId === order._id}
+                    className="w-full md:w-auto min-w-56 border border-gray-300 rounded-lg px-4 py-2 bg-white disabled:bg-gray-100"
+                  >
+                    {ORDER_STATUSES.map((status) => (
+                      <option key={status} value={status}>
+                        {status.charAt(0).toUpperCase() +
+                          status.slice(1)}
+                      </option>
+                    ))}
+                  </select>
+
+                  {updatingStatusId === order._id && (
+                    <p className="text-sm text-blue-600 mt-2">
+                      Оновлення статусу...
+                    </p>
+                  )}
+                </div>
+
+                <div>
                   <h3 className="font-semibold mb-3">
                     Товари в замовленні
                   </h3>
@@ -307,3 +388,4 @@ export default function AdminOrders() {
     </div>
   );
 }
+
