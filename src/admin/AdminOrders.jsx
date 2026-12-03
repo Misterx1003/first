@@ -355,7 +355,7 @@ export default function AdminOrders() {
                             Number(item.price || 0) *
                             Number(item.quantity || 1)
                           ).toFixed(2)}{" "}
-                          $
+                          ₴
                         </span>
                       </div>
                     ))}
@@ -364,7 +364,7 @@ export default function AdminOrders() {
                   <div className="flex flex-wrap justify-between items-center gap-3 mt-4">
                     <p className="text-xl font-bold">
                       Разом:{" "}
-                      {Number(order.totalPrice || 0).toFixed(2)} $
+                      {Number(order.totalPrice || 0).toFixed(2)} ₴
                     </p>
 
                     {order.paymentStatus === "pending" && (
@@ -388,4 +388,5 @@ export default function AdminOrders() {
     </div>
   );
 }
+
 
