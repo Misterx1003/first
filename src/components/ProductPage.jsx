@@ -1,28 +1,71 @@
-import React, { useContext } from "react";
+
+import React, { useContext, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import products from "../products/products.json";
+import axios from "axios";
 
 import Reviews from "../components/Reviews";
 import AddReview from "../components/AddReview";
 import { CartContext } from "../context/CartContext";
 import toast from "react-hot-toast";
 
+const API_URL = `${process.env.REACT_APP_API_URL}/products`;
+
 export default function ProductPage() {
   const { id } = useParams();
 
-  const product = products.find(
-    (p) => p.id === Number(id)
-  );
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   const { addToCart } = useContext(CartContext);
 
-  if (!product) {
+  useEffect(() => {
+    const fetchProduct = async () => {
+      try {
+        const response = await axios.get(API_URL);
+
+        const foundProduct = response.data.find(
+          (p) =>
+            String(p.id ?? p.legacyId ?? p._id) === String(id) ||
+            String(p._id) === String(id)
+        );
+
+        if (!foundProduct) {
+          setError("Товар не знайдено");
+          return;
+        }
+
+        setProduct(foundProduct);
+      } catch (err) {
+        console.error("Помилка завантаження товару:", err);
+        setError("Не вдалося завантажити товар. Спробуйте пізніше.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProduct();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="p-6 text-center">
+        Завантаження товару...
+      </div>
+    );
+  }
+
+  if (error || !product) {
     return (
       <h2 className="p-6 text-xl font-bold">
-        Товар не знайдено
+        {error || "Товар не знайдено"}
       </h2>
     );
   }
+
+  const productId = product.id ?? product.legacyId ?? product._id;
+  const productImage = product.img || product.image;
+  const productDescription = product.desc || product.description;
 
   const handleAddToCart = () => {
     console.log("Додаємо товар у кошик:", product);
@@ -36,7 +79,7 @@ export default function ProductPage() {
     <div className="p-6 max-w-3xl mx-auto">
 
       <img
-        src={product.img}
+        src={productImage}
         alt={product.name}
         className="w-full h-80 object-cover rounded-lg"
       />
@@ -49,9 +92,9 @@ export default function ProductPage() {
         {product.price} ₴
       </p>
 
-      {product.description && (
+      {productDescription && (
         <p className="mt-4 text-gray-700">
-          {product.description}
+          {productDescription}
         </p>
       )}
 
@@ -63,12 +106,11 @@ export default function ProductPage() {
         🛒 Додати в кошик
       </button>
 
-      {/* ⭐⭐⭐ ВІДГУКИ */}
-
-      <Reviews productId={product.id} />
+      {/* Відгуки */}
+      <Reviews productId={productId} />
 
       <AddReview
-        productId={product.id}
+        productId={productId}
         onReviewAdded={() => window.location.reload()}
       />
 

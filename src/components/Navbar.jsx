@@ -1,3 +1,4 @@
+
 import React, { useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -25,14 +26,10 @@ const Navbar = () => {
   const { cart = [] } = useContext(CartContext) || {};
 
   // ❤️ Улюблені
-  const {
-    favorites = [],
-  } = useContext(FavoritesContext) || {};
+  const { favorites = [] } = useContext(FavoritesContext) || {};
 
   // ⚖️ Порівняння
-  const {
-    compareList = [],
-  } = useContext(CompareContext) || {};
+  const { compareList = [] } = useContext(CompareContext) || {};
 
   // 🌙 Тема
   const {
@@ -41,10 +38,7 @@ const Navbar = () => {
   } = useContext(ThemeContext) || {};
 
   // 👤 Авторизація
-  const {
-    user,
-    logout,
-  } = useAuth() || {};
+  const { user, logout } = useAuth() || {};
 
   const navigate = useNavigate();
 
@@ -52,9 +46,8 @@ const Navbar = () => {
   const handleLogout = async () => {
     try {
       await logout();
-
       toast.success("👋 Ви вийшли з акаунту");
-
+      setMenuOpen(false);
       navigate("/");
     } catch (error) {
       toast.error("❌ Помилка виходу: " + error.message);
@@ -66,86 +59,51 @@ const Navbar = () => {
 
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
 
-        {/* =========================
-            ЛОГО
-        ========================= */}
-
-        <Link
-          to="/"
-          className="text-lg font-bold"
-        >
+        {/* ЛОГО */}
+        <Link to="/" className="text-lg font-bold">
           Магазин ⚡
         </Link>
 
-        {/* =========================
-            DESKTOP MENU
-        ========================= */}
-
+        {/* DESKTOP MENU */}
         <div className="hidden md:flex items-center gap-6">
 
-          <Link
-            to="/"
-            className="hover:text-gray-200"
-          >
+          <Link to="/" className="hover:text-gray-200">
             Головна
           </Link>
 
-          <Link
-            to="/about"
-            className="hover:text-gray-200"
-          >
+          {/* НОВЕ ПОСИЛАННЯ НА МАГАЗИН */}
+          <Link to="/магазин" className="hover:text-gray-200">
+            Магазин ⚡
+          </Link>
+
+          <Link to="/about" className="hover:text-gray-200">
             Про нас
           </Link>
 
-          <Link
-            to="/contact"
-            className="hover:text-gray-200"
-          >
+          <Link to="/contact" className="hover:text-gray-200">
             Контакти
           </Link>
 
-          {/* ❤️ Улюблені */}
-          <Link
-            to="/favorites"
-            className="hover:text-gray-200"
-          >
+          <Link to="/favorites" className="hover:text-gray-200">
             Улюблені
           </Link>
 
-          {/* 📦 Замовлення */}
-          <Link
-            to="/orders"
-            className="hover:text-gray-200"
-          >
+          <Link to="/orders" className="hover:text-gray-200">
             Мої замовлення 📦
           </Link>
 
           <div className="flex items-center gap-4">
 
-            {/* =========================
-                🌙 ТЕМА
-            ========================= */}
-
+            {/* ТЕМА */}
             <button
               onClick={toggleTheme}
               className="p-2 rounded-full hover:bg-blue-600 dark:hover:bg-gray-800 transition"
-              title={
-                theme === "light"
-                  ? "Темна тема"
-                  : "Світла тема"
-              }
+              title={theme === "light" ? "Темна тема" : "Світла тема"}
             >
-              {theme === "light" ? (
-                <Moon />
-              ) : (
-                <Sun />
-              )}
+              {theme === "light" ? <Moon /> : <Sun />}
             </button>
 
-            {/* =========================
-                ❤️ УЛЮБЛЕНІ
-            ========================= */}
-
+            {/* УЛЮБЛЕНІ */}
             <Link
               to="/favorites"
               className="relative"
@@ -160,10 +118,7 @@ const Navbar = () => {
               )}
             </Link>
 
-            {/* =========================
-                ⚖️ ПОРІВНЯННЯ
-            ========================= */}
-
+            {/* ПОРІВНЯННЯ */}
             <Link
               to="/compare"
               className="relative"
@@ -178,10 +133,7 @@ const Navbar = () => {
               )}
             </Link>
 
-            {/* =========================
-                🛒 КОШИК
-            ========================= */}
-
+            {/* КОШИК */}
             <Link
               to="/cart"
               className="relative"
@@ -196,10 +148,7 @@ const Navbar = () => {
               )}
             </Link>
 
-            {/* =========================
-                👤 КОРИСТУВАЧ
-            ========================= */}
-
+            {/* КОРИСТУВАЧ */}
             {user ? (
               <div className="flex items-center gap-2">
 
@@ -228,27 +177,18 @@ const Navbar = () => {
           </div>
         </div>
 
-        {/* =========================
-            📱 MOBILE BUTTON
-        ========================= */}
-
+        {/* MOBILE BUTTON */}
         <button
           className="md:hidden p-2"
           onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Відкрити меню"
         >
-          {menuOpen ? (
-            <X size={28} />
-          ) : (
-            <Menu size={28} />
-          )}
+          {menuOpen ? <X size={28} /> : <Menu size={28} />}
         </button>
 
       </div>
 
-      {/* =========================
-          📱 MOBILE MENU
-      ========================= */}
-
+      {/* MOBILE MENU */}
       {menuOpen && (
         <div className="md:hidden bg-blue-600 dark:bg-gray-800 flex flex-col items-center gap-4 py-4">
 
@@ -257,6 +197,14 @@ const Navbar = () => {
             onClick={() => setMenuOpen(false)}
           >
             Головна
+          </Link>
+
+          {/* НОВЕ ПОСИЛАННЯ НА МАГАЗИН */}
+          <Link
+            to="/магазин"
+            onClick={() => setMenuOpen(false)}
+          >
+            Магазин ⚡
           </Link>
 
           <Link
@@ -273,7 +221,6 @@ const Navbar = () => {
             Контакти
           </Link>
 
-          {/* ❤️ Улюблені */}
           <Link
             to="/favorites"
             onClick={() => setMenuOpen(false)}
@@ -281,7 +228,6 @@ const Navbar = () => {
             Улюблені ❤️ ({favorites.length})
           </Link>
 
-          {/* ⚖️ Порівняння */}
           <Link
             to="/compare"
             onClick={() => setMenuOpen(false)}
@@ -289,7 +235,6 @@ const Navbar = () => {
             Порівняння ⚖️ ({compareList.length})
           </Link>
 
-          {/* 📦 Замовлення */}
           <Link
             to="/orders"
             onClick={() => setMenuOpen(false)}
@@ -297,7 +242,6 @@ const Navbar = () => {
             Мої замовлення 📦
           </Link>
 
-          {/* 🛒 Кошик */}
           <Link
             to="/cart"
             onClick={() => setMenuOpen(false)}
@@ -305,7 +249,7 @@ const Navbar = () => {
             Кошик 🛒 ({cart.length})
           </Link>
 
-          {/* 🌙 Тема */}
+          {/* ТЕМА */}
           <button
             onClick={toggleTheme}
             className="flex items-center gap-2"
@@ -323,7 +267,7 @@ const Navbar = () => {
             )}
           </button>
 
-          {/* 👤 Вихід / Вхід */}
+          {/* ВИХІД / ВХІД */}
           {user ? (
             <button
               onClick={handleLogout}
